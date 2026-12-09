@@ -88,7 +88,10 @@ only been compiled with `tools/compile-check`, never run. Check every page on Wi
 
 Native SwiftUI app, macOS 14+, plain SwiftPM package (no .xcodeproj). `macOS/build.sh` builds a
 universal release, wraps it into `dist/PureSweep.app` (Info.plist from `Resources/`, icon from
-`tools/make-icon.swift`), signs ad-hoc (or `SIGN_IDENTITY`) and makes `dist/PureSweep.dmg`.
+`tools/make-icon.swift`), signs and makes `dist/PureSweep.dmg`. Signing: `SIGN_IDENTITY` if set, else the "PureSweep Self-Signed"
+certificate from the keychain (`tools/make-signing-cert.sh`; keeps TCC permissions across versions because
+the designated requirement is the certificate, not the cdhash), else ad-hoc with a warning. Releases from 1.2 on
+must use that same certificate; 1.0 and 1.1 were ad-hoc.
 `macOS/README.md` has the user-facing details.
 
 - Page mapping: Hibernation → Snapshots (Time Machine local snapshots via `tmutil`), Startup →
