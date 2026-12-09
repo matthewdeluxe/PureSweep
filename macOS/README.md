@@ -2,7 +2,7 @@
 
 A native SwiftUI version of PureSweep for macOS 14 (Sonoma) and later. It does the same jobs as the Windows app, mapped to how macOS works, in a dark full-window style with a gradient that changes per section and one big round action button per page.
 
-> **Status: early release (1.0).** Scanning is read-only and safe. Cleaning, shredding, uninstalling, snapshot deletion and the login-item switches change real things and have had limited real-world testing. Try them on throwaway data first.
+> **Status: early release (1.1).** Scanning is read-only and safe. Cleaning, shredding, uninstalling, snapshot deletion, the Maintenance tasks and the login-item switches change real things and have had limited real-world testing. Try them on throwaway data first.
 
 ## Features
 
@@ -76,7 +76,7 @@ One-time setup, on the Mac you build releases on:
 
 It adds a "PureSweep Self-Signed" certificate (valid 10 years) to your login keychain, and `build.sh` then uses it automatically. Check a build with `codesign -d -r- macOS/dist/PureSweep.app`: it should say `certificate leaf`, not `cdhash`.
 
-**Back it up.** In Keychain Access, open My Certificates, right-click "PureSweep Self-Signed", choose Export and save the `.p12` somewhere safe (never in this repository). On a new Mac, double-click the backup to import it rather than making a new certificate. If it is ever lost, a new one works, but users grant permissions once more.
+**Back it up.** In Keychain Access, open My Certificates, right-click "PureSweep Self-Signed", choose Export and save the `.p12` somewhere safe (never in this repository). On a new Mac, double-click the backup to import it. Never run `make-signing-cert.sh` again once the certificate exists: every release has to use the same one. A second certificate gives the app a new identity, and every user has to grant its permissions again.
 
 It does not remove the Gatekeeper step: that needs notarization (below).
 

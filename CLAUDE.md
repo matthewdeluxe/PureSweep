@@ -1,7 +1,20 @@
 # PureSweep
 
-A Windows PC cleaner: WPF on .NET Framework 4.8.1, using ModernWpf 0.9.6 (the WPF port of the WinUI 2
-controls). Full-trust desktop app, not UWP. Its look matches the macOS version in `macOS/` (see below).
+A free, open-source cleaner for Windows and macOS. This file covers the Windows app first (WPF on .NET
+Framework 4.8.1, using ModernWpf 0.9.6, the WPF port of the WinUI 2 controls; full-trust desktop app, not UWP),
+then the macOS app in `macOS/` (see below). Both share one original look.
+
+Ground rules from the owner:
+- Keep it free: no paid Apple Developer account, no notarization.
+- Don't name, imitate or borrow from commercial cleaners (MacPaw's CleanMyMac / CleanMyPC included): no
+  product names, styling cues or artwork.
+- Never publish screenshots that show the owner's installed apps.
+- Destructive features (clean, uninstall, shred, snapshot delete, Maintenance commands) are only tested on
+  throwaway data.
+- Commit, push, merge and release only when the owner asks. Work on branches and open PRs.
+
+The Windows app has never been run, only compile-checked (`dotnet build PureSweep/tools/compile-check`).
+No Windows installer has been published.
 
 ## Build
 
@@ -92,6 +105,14 @@ universal release, wraps it into `dist/PureSweep.app` (Info.plist from `Resource
 certificate from the keychain (`tools/make-signing-cert.sh`; keeps TCC permissions across versions because
 the designated requirement is the certificate, not the cdhash), else ad-hoc with a warning. Releases from 1.2 on
 must use that same certificate; 1.0 and the first 1.1 upload were ad-hoc.
+Certificate rules: one certificate for all releases. Never run `make-signing-cert.sh` to make a second one (it
+changes the app's identity and resets users' permissions), never commit the `.p12` or any key, and keep the
+owner's exported `.p12` backup outside the repo. No paid Apple Developer account and no notarization: releases
+are self-signed and users approve them once with Open Anyway. The Developer ID / `NOTARY_PROFILE` path in
+`build.sh` exists but is not used.
+Release: bump `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`, run `build.sh`,
+check `codesign -d -r- dist/PureSweep.app` says `certificate leaf`, then attach `dist/PureSweep.dmg` to a
+GitHub release. Only when the owner asks.
 DMG window: background drawn by `tools/make-dmg-background.swift` at build time; layout (window size, icon
 positions, background reference) is the checked-in `Resources/dmg-layout.DS_Store`, regenerated with
 `tools/make-dmg-layout.sh` only when the layout changes. Don't script Finder from build.sh: Finder often
@@ -113,7 +134,7 @@ drops the background picture (it also remembers layouts per image file name), wh
   via AppleScript for root-owned apps, which shows Finder's own password prompt.
 - Look (shared with Windows): the main window is always dark, with a per-page gradient (`AppModel.Page.palette`/`accent`
   in `Views/Components.swift`), glass cards, `BigActionButton`, `HeroEmblem`. The window is
-  styled through `WindowStyler` (transparent title bar). Keep MacPaw's names and artwork out.
+  styled through `WindowStyler` (transparent title bar).
 - Debug builds: `PURESWEEP_SNAPSHOT=<dir> .build/debug/PureSweep` renders every page to PNG
   (runs a real, read-only Cleanup scan) and quits. Use it to check layouts without
   screen-recording permission.

@@ -12,7 +12,9 @@ Each version is a native app built for its own platform, not a cross-platform wr
   <img src="docs/screenshots/macos-cleanup.png" width="49%" alt="PureSweep for macOS: Cleanup results, with 3.42 GB selected and categories opened to individual folders">
 </p>
 
-> **Status: early release (1.0).** Scanning is read-only and safe. Cleaning, shredding, uninstalling and the system toggles delete or change real things, and have had limited real-world testing. Try them on throwaway data first. See [Safety](#safety).
+> **Status: early release (1.1, macOS only so far).** Scanning is read-only and safe. Cleaning, shredding, uninstalling, maintenance tasks and the system toggles delete or change real things, and have had limited real-world testing. Try them on throwaway data first. See [Safety](#safety).
+>
+> The Windows version compiles but has not been run or tested yet, and there is no Windows download. Build it yourself only if you are willing to test it.
 
 ## Features
 
@@ -40,11 +42,14 @@ There is deliberately **no registry cleaner** on Windows, and no system-wide cle
 
 ## Download and install
 
-Prebuilt downloads will be attached to the [releases page](https://github.com/matthewdeluxe/PureSweep/releases). You can also [build it yourself](#build). Neither version is code-signed yet, so your system will warn the first time you open it.
+The macOS app is on the [releases page](https://github.com/matthewdeluxe/PureSweep/releases). There is no Windows download yet; you can [build it yourself](#build).
+
+- **macOS:** signed with a free self-signed certificate ("PureSweep Self-Signed"), so macOS keeps the permissions you grant across updates. It is **not notarized** by Apple, so you still approve it once with **Open Anyway** (steps below).
+- **Windows:** not code-signed. SmartScreen will warn the first time you run it.
 
 ### Windows
 
-Run `PureSweep.msi` (recommended) or `PureSweepSetup.exe`. Both install **per user** to `%LocalAppData%\Programs\PureSweep` and need no administrator rights.
+No installer is published yet. Once you have [built one](#build), run `PureSweep.msi` (recommended) or `PureSweepSetup.exe`. Both install **per user** to `%LocalAppData%\Programs\PureSweep` and need no administrator rights.
 
 - Requires 64-bit Windows 10 or 11 and the .NET Framework 4.8.1 runtime (included with Windows 11 22H2 and later, a separate install on Windows 10).
 - If SmartScreen warns, click **More info**, then **Run anyway**. Some antivirus products flag `PureSweepSetup.exe` because it is an unsigned exe that unpacks other exes. The MSI avoids that.
@@ -105,13 +110,13 @@ Needs Xcode 15 or later, or just its command line tools (`xcode-select --install
 ./macOS/build.sh
 ```
 
-Output (git-ignored): `macOS/dist/PureSweep.app` and `macOS/dist/PureSweep.dmg`, a universal build ready to share. `./macOS/build.sh --native` is faster but only runs on the kind of Mac that built it. The script can also sign with a Developer ID and notarize, which removes the first-launch warning but needs a paid Apple Developer account. See [`macOS/README.md`](macOS/README.md).
+Output (git-ignored): `macOS/dist/PureSweep.app` and `macOS/dist/PureSweep.dmg`, a universal build ready to share. `./macOS/build.sh --native` is faster but only runs on the kind of Mac that built it. The build signs with the "PureSweep Self-Signed" certificate if it is in your keychain (create it once with `./macOS/tools/make-signing-cert.sh`), otherwise ad-hoc. The script can also sign with a Developer ID and notarize, which removes the first-launch warning but needs a paid Apple Developer account; official releases don't use that. See [`macOS/README.md`](macOS/README.md).
 
 ## Project layout
 
 ```
 PureSweep/          Windows app (WPF)
-  Core/             logic with no UI: junk scanning and cleaning, installed apps, startup items, shredder, helpers
+  Core/             logic with no UI: junk scanning and cleaning, installed apps, startup items, maintenance, shredder, helpers
   Controls/         Hero (page header), Emblem (start-screen glow) and RingGauge (dashboard dial)
   Pages/            one page per sidebar item
   Setup/            single-file exe installer (embeds the app)
@@ -121,6 +126,7 @@ macOS/              macOS app (SwiftUI), see macOS/README.md
   Sources/PureSweep/Core/    logic with no UI
   Sources/PureSweep/Views/   one view per page, plus shared components
   build.sh          app bundle, icon, signing and disk image
+  tools/            icon, signing certificate, DMG background and DMG layout helpers
 docs/screenshots/   images used in this README
 ```
 
