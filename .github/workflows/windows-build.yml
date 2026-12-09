@@ -5,7 +5,7 @@ name: Windows build
 
 on:
   push:
-    branches: [main, feature/**, ci/**]
+    branches: [main, feature/**]
     paths: ['PureSweep/**', '.github/workflows/windows-build.yml']
   pull_request:
     paths: ['PureSweep/**', '.github/workflows/windows-build.yml']
@@ -18,13 +18,13 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Build app, MSI and setup exe
         shell: pwsh
         run: .\PureSweep\build.ps1
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: PureSweep-windows-${{ github.sha }}
           path: |
