@@ -12,9 +12,9 @@ Each version is a native app built for its own platform, not a cross-platform wr
   <img src="docs/screenshots/macos-cleanup.png" width="49%" alt="PureSweep for macOS: Cleanup results, with 3.42 GB selected and categories opened to individual folders">
 </p>
 
-> **Status: early release (1.1, macOS only so far).** Scanning is read-only and safe. Cleaning, shredding, uninstalling, maintenance tasks and the system toggles delete or change real things, and have had limited real-world testing. Try them on throwaway data first. See [Safety](#safety).
+> **Status: early release (1.1).** Scanning is read-only and safe. Cleaning, shredding, uninstalling, maintenance tasks and the system toggles delete or change real things, and have had limited real-world testing. Try them on throwaway data first. See [Safety](#safety).
 >
-> The Windows version's latest changes (new look, Maintenance page) compile but have not been run or tested yet, and there is no Windows download. Build it yourself only if you are willing to test it.
+> The Windows version is a **pre-release**: every page has been opened and scans run on Windows, but Clean, Uninstall, Shred, the Startup and hibernation switches and the Maintenance commands have not been tested from this build yet.
 
 ## Features
 
@@ -42,18 +42,18 @@ There is deliberately **no registry cleaner** on Windows, and no system-wide cle
 
 ## Download and install
 
-The macOS app is on the [releases page](https://github.com/matthewdeluxe/PureSweep/releases). There is no Windows download yet; you can [build it yourself](#build).
+Downloads are on the [releases page](https://github.com/matthewdeluxe/PureSweep/releases): [PureSweep 1.1 for macOS](https://github.com/matthewdeluxe/PureSweep/releases/tag/v1.1) (`PureSweep.dmg`) and the [PureSweep 1.1 for Windows pre-release](https://github.com/matthewdeluxe/PureSweep/releases/tag/windows-v1.1) (`PureSweep-1.1-Windows.msi`). You can also [build it yourself](#build).
 
 - **macOS:** signed with a free self-signed certificate ("PureSweep Self-Signed"), so macOS keeps the permissions you grant across updates. It is **not notarized** by Apple, so you still approve it once with **Open Anyway** (steps below).
 - **Windows:** not code-signed. SmartScreen will warn the first time you run it.
 
 ### Windows
 
-No installer is published yet. Once you have [built one](#build), run `PureSweep.msi` (recommended) or `PureSweepSetup.exe`. Both install **per user** to `%LocalAppData%\Programs\PureSweep` and need no administrator rights.
+Download `PureSweep-1.1-Windows.msi` from the [Windows pre-release](https://github.com/matthewdeluxe/PureSweep/releases/tag/windows-v1.1) and run it. It installs **per user** to `%LocalAppData%\Programs\PureSweep` and needs no administrator rights.
 
 - Requires 64-bit Windows 10 or 11 and the .NET Framework 4.8.1 runtime (included with Windows 11 22H2 and later, a separate install on Windows 10).
 - If SmartScreen warns, click **More info**, then **Run anyway**. Some antivirus products flag `PureSweepSetup.exe` because it is an unsigned exe that unpacks other exes. The MSI avoids that.
-- Use one installer or the other, not both.
+- If you build it yourself you also get `PureSweepSetup.exe`, a single-file installer that does the same. Use one installer or the other, not both.
 - Uninstalling removes the program and its settings folder (`%AppData%\PureSweep`).
 
 **Administrator mode.** PureSweep runs as the invoking user. Cleaning the Windows temp folder, the Windows Update cache and Windows logs, and changing all-users startup items, need elevation: use **Restart as administrator** on the Cleanup page. The hibernation toggle asks for UAC on its own.
@@ -98,7 +98,7 @@ Needs Visual Studio 2022 or the VS Build Tools (MSBuild with Roslyn) and the .NE
 
 Output (git-ignored): `PureSweep\bin\PureSweep.exe`, `PureSweep\dist\PureSweep.msi` and `PureSweep\dist\PureSweepSetup.exe`.
 
-To check that Windows changes compile without a Windows PC, run `dotnet build PureSweep/tools/compile-check` on macOS or Linux (needs the .NET SDK). It can't run the app.
+No Windows PC? Every push to `main` or a `feature/` branch, and every pull request that touches `PureSweep/`, builds both installers on a GitHub-hosted Windows runner ([Windows build workflow](.github/workflows/windows-build.yml)). Download them from the run's **Artifacts** on the Actions tab; they are kept for 30 days and are never published as a release automatically. To check only that Windows changes compile, run `dotnet build PureSweep/tools/compile-check` on macOS or Linux (needs the .NET SDK). Neither runs the app.
 
 The MSI is built with the Windows Installer COM API and `makecab.exe` (`tools\make-msi.ps1`). Each build gets a new ProductCode, and the fixed UpgradeCode makes it replace any installed version. ModernWpf is referenced as two prebuilt DLLs checked in under `PureSweep\lib`.
 
@@ -128,6 +128,7 @@ macOS/              macOS app (SwiftUI), see macOS/README.md
   build.sh          app bundle, icon, signing and disk image
   tools/            icon, signing certificate, DMG background and DMG layout helpers
 docs/screenshots/   images used in this README
+.github/workflows/   Windows build on GitHub Actions
 ```
 
 `CLAUDE.md` holds longer developer notes: behaviour worth knowing, build gotchas and testing status for both apps.
