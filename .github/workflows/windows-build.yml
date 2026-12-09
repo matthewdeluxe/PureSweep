@@ -1,0 +1,34 @@
+# Builds the Windows app and its installers on a GitHub-hosted Windows runner and keeps them as a
+# workflow artifact (Actions > this run > Artifacts). It never publishes a release: attaching a build
+# to a release is a manual step, and only after the build has been tested on a real Windows PC.
+name: Windows build
+
+on:
+  push:
+    branches: [main, feature/**, ci/**]
+    paths: ['PureSweep/**', '.github/workflows/windows-build.yml']
+  pull_request:
+    paths: ['PureSweep/**', '.github/workflows/windows-build.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build app, MSI and setup exe
+        shell: pwsh
+        run: .\PureSweep\build.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PureSweep-windows-${{ github.sha }}
+          path: |
+            PureSweep/dist/PureSweep.msi
+            PureSweep/dist/PureSweepSetup.exe
+          if-no-files-found: error
+          retention-days: 30
