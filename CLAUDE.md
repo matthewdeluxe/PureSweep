@@ -91,7 +91,11 @@ universal release, wraps it into `dist/PureSweep.app` (Info.plist from `Resource
 `tools/make-icon.swift`), signs and makes `dist/PureSweep.dmg`. Signing: `SIGN_IDENTITY` if set, else the "PureSweep Self-Signed"
 certificate from the keychain (`tools/make-signing-cert.sh`; keeps TCC permissions across versions because
 the designated requirement is the certificate, not the cdhash), else ad-hoc with a warning. Releases from 1.2 on
-must use that same certificate; 1.0 and 1.1 were ad-hoc.
+must use that same certificate; 1.0 and the first 1.1 upload were ad-hoc.
+DMG window: background drawn by `tools/make-dmg-background.swift` at build time; layout (window size, icon
+positions, background reference) is the checked-in `Resources/dmg-layout.DS_Store`, regenerated with
+`tools/make-dmg-layout.sh` only when the layout changes. Don't script Finder from build.sh: Finder often
+drops the background picture (it also remembers layouts per image file name), which wasted a lot of time.
 `macOS/README.md` has the user-facing details.
 
 - Page mapping: Hibernation → Snapshots (Time Machine local snapshots via `tmutil`), Startup →

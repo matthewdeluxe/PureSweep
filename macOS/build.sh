@@ -54,9 +54,16 @@ codesign --verify --strict "$APP"
 STAGE="$(mktemp -d)"
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
-# Ad-hoc builds are blocked by Gatekeeper after a download; tell the recipient how to open it.
-if [[ -z "${NOTARY_PROFILE:-}" ]]; then cp "Resources/How to open PureSweep.txt" "$STAGE/"; fi
-hdiutil create -quiet -volname PureSweep -srcfolder "$STAGE" -format UDZO -ov dist/PureSweep.dmg
+# Builds that aren't notarized are blocked by Gatekeeper after a download; tell the recipient how to open them.
+NOTE="How to open PureSweep.txt"
+if [[ -z "${NOTARY_PROFILE:-}" ]]; then cp "Resources/$NOTE" "$STAGE/"; fi
+mkdir "$STAGE/.background"
+swift tools/make-dmg-background.swift "$STAGE/.background/background.tiff" >/dev/null
+
+# Window layout (size, icon positions, background) is a saved Finder .DS_Store, made once with
+# tools/make-dmg-layout.sh. Scripting Finder on every build was unreliable: it often dropped the background.
+cp Resources/dmg-layout.DS_Store "$STAGE/.DS_Store"
+hdiutil create -quiet -volname PureSweep -srcfolder "$STAGE" -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov dist/PureSweep.dmg
 rm -rf "$STAGE"
 
 if [[ -n "${SIGN_IDENTITY:-}" ]]; then
