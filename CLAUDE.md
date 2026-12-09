@@ -13,9 +13,9 @@ Ground rules from the owner:
   throwaway data.
 - Commit, push, merge and release only when the owner asks. Work on branches and open PRs.
 
-The Windows app was run and screenshotted before the PR #2 changes (dark restyle, Maintenance page), but
-not since; those changes are only compile-checked (`dotnet build PureSweep/tools/compile-check`).
-No Windows installer has been published.
+The PR #2 Windows app (dark restyle, Maintenance page) was built with `build.ps1` and run on the owner's
+Windows PC on 2026-12-09: every page loads and a Cleanup scan works. Nothing destructive was pressed.
+The first Windows installer is the GitHub pre-release `windows-v1.1` (Mac releases use `v*` tags).
 
 ## Build
 
@@ -95,8 +95,10 @@ Never exercised: pressing Clean, uninstalling a real program, shredding, togglin
 and the interactive setup window. Scanning is read-only and safe to run; cleaning and shredding
 delete real files, so test those against throwaway data.
 
-The dark look (custom sidebar, per-page gradients, Cleanup's four screens) was written on a Mac and has
-only been compiled with `tools/compile-check`, never run. The same goes for the Maintenance page. Check every page on Windows before release.
+The dark look and the Maintenance page were written on a Mac and first run on Windows on 2026-12-09 (all pages
+load, scans only). Check every page on Windows before each release.
+Admin-only Cleanup categories (`NeedsAdmin`) start unticked unless the app is elevated, so the total
+only counts what can actually be cleaned.
 
 ## macOS version (`macOS/`)
 
