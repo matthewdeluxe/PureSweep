@@ -1,7 +1,7 @@
 # Builds dist\PureSweep.msi from the files in bin\ using only what ships with Windows
 # (the Windows Installer COM API and makecab.exe) - no WiX needed.
 # Per-user install to %LocalAppData%\Programs\PureSweep, Start menu shortcut, no admin rights.
-param([string]$Version = "1.0.0")
+param([string]$Version = "1.1.0")
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path $PSScriptRoot -Parent

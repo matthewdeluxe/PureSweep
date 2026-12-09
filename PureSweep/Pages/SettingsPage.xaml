@@ -32,7 +32,7 @@
             </Border>
 
             <TextBlock Text="About" FontWeight="SemiBold" Foreground="White" Margin="0,24,0,4" />
-            <TextBlock Text="PureSweep 1.0  •  Built with WPF and ModernWpf. Also available for macOS." Style="{StaticResource Muted}" />
+            <TextBlock Text="PureSweep 1.1  •  Built with WPF and ModernWpf. Also available for macOS." Style="{StaticResource Muted}" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>
