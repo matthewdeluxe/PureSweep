@@ -14,7 +14,7 @@ Each version is a native app built for its own platform, not a cross-platform wr
 
 > **Status: early release (1.1, macOS only so far).** Scanning is read-only and safe. Cleaning, shredding, uninstalling, maintenance tasks and the system toggles delete or change real things, and have had limited real-world testing. Try them on throwaway data first. See [Safety](#safety).
 >
-> The Windows version compiles but has not been run or tested yet, and there is no Windows download. Build it yourself only if you are willing to test it.
+> The Windows version's latest changes (new look, Maintenance page) compile but have not been run or tested yet, and there is no Windows download. Build it yourself only if you are willing to test it.
 
 ## Features
 

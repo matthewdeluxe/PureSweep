@@ -13,7 +13,8 @@ Ground rules from the owner:
   throwaway data.
 - Commit, push, merge and release only when the owner asks. Work on branches and open PRs.
 
-The Windows app has never been run, only compile-checked (`dotnet build PureSweep/tools/compile-check`).
+The Windows app was run and screenshotted before the PR #2 changes (dark restyle, Maintenance page), but
+not since; those changes are only compile-checked (`dotnet build PureSweep/tools/compile-check`).
 No Windows installer has been published.
 
 ## Build
@@ -88,14 +89,14 @@ settings are still read and written but no longer used.
 
 ## Testing
 
-No automated tests. Verification so far was by launching the app and screenshotting each page in
-light and dark themes, plus silent MSI install / upgrade / uninstall (`msiexec /i|/x ... /qn`).
+No automated tests. Before the PR #2 changes, verification was by launching the app and screenshotting
+each page in light and dark themes, plus silent MSI install / upgrade / uninstall (`msiexec /i|/x ... /qn`).
 Never exercised: pressing Clean, uninstalling a real program, shredding, toggling hibernation,
 and the interactive setup window. Scanning is read-only and safe to run; cleaning and shredding
 delete real files, so test those against throwaway data.
 
 The dark look (custom sidebar, per-page gradients, Cleanup's four screens) was written on a Mac and has
-only been compiled with `tools/compile-check`, never run. Check every page on Windows before release.
+only been compiled with `tools/compile-check`, never run. The same goes for the Maintenance page. Check every page on Windows before release.
 
 ## macOS version (`macOS/`)
 
