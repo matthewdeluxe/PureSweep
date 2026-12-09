@@ -40,6 +40,13 @@ targeting pack. There is no .NET SDK, NuGet restore or WiX involved:
   Linux (SDK-style project, net481, `EnableWindowsTargeting`). It catches code and most XAML errors, not
   missing `StaticResource` keys or anything else that only fails at runtime.
 
+- CI: `.github/workflows/windows-build.yml` runs `build.ps1` on `windows-latest` for pushes to `main` and
+  `feature/**` and for PRs touching `PureSweep/`, and uploads the MSI and setup exe as a 30-day artifact. It never
+  publishes a release.
+- Windows release (only when the owner asks): bump the version in `App.xaml.cs` and `Setup/Setup.cs`
+  (`AssemblyVersion`) and the `$Version` default in `tools/make-msi.ps1`, build, test the MSI on Windows, then attach it to a GitHub
+  pre-release tagged `windows-vX.Y` as `PureSweep-X.Y-Windows.msi`. Mac releases use plain `vX.Y` tags.
+
 Prefer the MSI for deployment. The owner's antivirus deleted `PureSweepSetup.exe` (an unsigned
 exe that unpacks other exes). Nothing is code-signed.
 
