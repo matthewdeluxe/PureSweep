@@ -48,22 +48,34 @@ final class LoginItem: Identifiable {
             let path = Util.expand(dir)
             for f in (try? FileManager.default.contentsOfDirectory(atPath: path)) ?? [] where f.hasSuffix(".plist") {
                 let p = (path as NSString).appendingPathComponent(f)
-                guard let d = NSDictionary(contentsOfFile: p) as? [String: Any], let label = d["Label"] as? String else { continue }
-                let program = (d["Program"] as? String) ?? ((d["ProgramArguments"] as? [String])?.first ?? "")
-                let disabledInPlist = (d["Disabled"] as? Bool) ?? false
-                let o = (scope == .daemons ? systemOverrides : userOverrides)[label]
-                items.append(LoginItem(label: label, name: displayName(label: label, program: program), program: program,
-                                       plistPath: p, scope: scope, runsAtLoad: (d["RunAtLoad"] as? Bool) ?? false,
-                                       isEnabled: !(o ?? disabledInPlist)))
+                guard let d = NSDictionary(contentsOfFile: p) as? [String: Any],
+                      let item = make(plist: d, path: p, scope: scope, overrides: scope == .daemons ? systemOverrides : userOverrides)
+                else { continue }
+                items.append(item)
             }
         }
         return items.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
-    /// Parses `launchctl print-disabled`: lines like `"com.example.agent" => disabled` (or `=> true` on older macOS).
+    /// Builds an item from a launchd plist's contents. nil when it has no Label. A launchctl override wins over the
+    /// plist's own Disabled key.
+    static func make(plist d: [String: Any], path: String, scope: Scope, overrides: [String: Bool]) -> LoginItem? {
+        guard let label = d["Label"] as? String, !label.isEmpty else { return nil }
+        let program = (d["Program"] as? String) ?? ((d["ProgramArguments"] as? [String])?.first ?? "")
+        let disabledInPlist = (d["Disabled"] as? Bool) ?? false
+        return LoginItem(label: label, name: displayName(label: label, program: program), program: program,
+                         plistPath: path, scope: scope, runsAtLoad: (d["RunAtLoad"] as? Bool) ?? false,
+                         isEnabled: !(overrides[label] ?? disabledInPlist))
+    }
+
     private static func overrides(_ domain: String) -> [String: Bool] {
+        parseOverrides(Util.run("/bin/launchctl", ["print-disabled", domain]).output)
+    }
+
+    /// Parses `launchctl print-disabled`: lines like `"com.example.agent" => disabled` (or `=> true` on older macOS).
+    static func parseOverrides(_ output: String) -> [String: Bool] {
         var map: [String: Bool] = [:]
-        for line in Util.run("/bin/launchctl", ["print-disabled", domain]).output.split(separator: "\n") {
+        for line in output.split(separator: "\n") {
             let parts = line.components(separatedBy: "=>")
             guard parts.count == 2 else { continue }
             let label = parts[0].trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "\""))
@@ -74,7 +86,8 @@ final class LoginItem: Identifiable {
     }
 
     /// The enclosing app's name when the program lives inside a .app bundle, else the label.
-    private static func displayName(label: String, program: String) -> String {
+    static func displayName(label: String, program: String) -> String {
+        guard program.hasPrefix("/") else { return label }   // a relative path would resolve against the current folder
         var url = URL(fileURLWithPath: program)
         while url.path != "/" && !url.path.isEmpty {
             if url.pathExtension == "app" { return url.deletingPathExtension().lastPathComponent }

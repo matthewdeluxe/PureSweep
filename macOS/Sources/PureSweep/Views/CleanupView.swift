@@ -136,6 +136,11 @@ private struct CategoryRow: View {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(cat.sizeText).font(.headline).monospacedDigit()
                     Text(cat.detailText).font(.caption).foregroundStyle(.white.opacity(0.6))
+                    if let skipped = cat.skippedText {
+                        Text(skipped).font(.caption2).foregroundStyle(.white.opacity(0.5))
+                            .help("Left out because they are in use: " + cat.skippedOpen.joined(separator: ", ")
+                                  + ". Quit those apps and scan again to include them.")
+                    }
                 }
                 Button { withAnimation(.snappy) { cat.isExpanded.toggle() } } label: {
                     Image(systemName: "chevron.right")
