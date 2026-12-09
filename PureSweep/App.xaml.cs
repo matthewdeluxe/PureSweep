@@ -6,7 +6,7 @@ using PureSweep.Core;
 
 [assembly: AssemblyTitle("PureSweep")]
 [assembly: AssemblyProduct("PureSweep")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 [assembly: ThemeInfo(ResourceDictionaryLocation.None, ResourceDictionaryLocation.SourceAssembly)]
 
 namespace PureSweep

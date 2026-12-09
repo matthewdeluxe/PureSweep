@@ -307,7 +307,7 @@ namespace PureSweep.Core
                     browsers.Roots.Add(new JunkRoot($@"%LocalAppData%\{b[0]}\User Data\*\{c}", label: b[1]));
             browsers.Roots.Add(new JunkRoot(@"%LocalAppData%\Mozilla\Firefox\Profiles\*\cache2", label: "Firefox"));
 
-            return new List<JunkCategory>
+            var all = new List<JunkCategory>
             {
                 new JunkCategory
                 {
@@ -368,6 +368,10 @@ namespace PureSweep.Core
                     Description = "Files you have already deleted, on all drives."
                 }
             };
+            // Without elevation these can't be cleaned, so leave them out of the total. The user can still tick them.
+            if (!Util.IsAdmin)
+                foreach (JunkCategory c in all.Where(c => c.NeedsAdmin)) c.IsChecked = false;
+            return all;
         }
     }
 }

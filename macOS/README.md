@@ -2,7 +2,7 @@
 
 A native SwiftUI version of PureSweep for macOS 14 (Sonoma) and later. It does the same jobs as the Windows app, mapped to how macOS works, in a dark full-window style with a gradient that changes per section and one big round action button per page.
 
-> **Status: early release (1.0).** Scanning is read-only and safe. Cleaning, shredding, uninstalling, snapshot deletion and the login-item switches change real things and have had limited real-world testing. Try them on throwaway data first.
+> **Status: early release (1.1).** Scanning is read-only and safe. Cleaning, shredding, uninstalling, snapshot deletion, the Maintenance tasks and the login-item switches change real things and have had limited real-world testing. Try them on throwaway data first.
 
 ## Features
 
@@ -14,10 +14,11 @@ A native SwiftUI version of PureSweep for macOS 14 (Sonoma) and later. It does t
 | **Uninstaller** | Lists apps in /Applications and ~/Applications with size and version. Uninstalling quits the app, then moves it **and its leftover support files** in ~/Library to the Trash, so it can be undone. | Uninstaller |
 | **Login Items** | Lists launch agents (yours and all users') and, optionally, system daemons. Switches use `launchctl disable/enable`: nothing is deleted. Links to System Settings for login items macOS manages itself. | Startup |
 | **Large Files** | Finds the biggest files in your home folder (50 MB to 1 GB and up). Show in Finder or move to the Trash. | (new) |
+| **Maintenance** | One-click resets for system caches: DNS, Quick Look previews, fonts, the "Open With" menu (Launch Services) and the Spotlight index. DNS and Spotlight ask for your password. | Maintenance |
 | **Shredder** | Overwrites files or folders with random data (1, 3 or 7 passes) before deleting them. Shows whether FileVault is on. | Shredder |
 | **Settings** (⌘,) | Keep recent files, menu bar extra, open at login, Full Disk Access status, appearance of Settings and the menu bar. | Settings |
 
-Mac-only extras: a **menu bar extra** with live disk, memory and CPU meters and a Smart Scan button (closing the window keeps PureSweep running there), **Open at login** through `SMAppService`, keyboard shortcuts (⌘1–⌘7 for the pages, ⇧⌘R for Smart Scan), and drag-and-drop onto the Shredder.
+Mac-only extras: a **menu bar extra** with live disk, memory and CPU meters and a Smart Scan button (closing the window keeps PureSweep running there), **Open at login** through `SMAppService`, keyboard shortcuts (⌘1–⌘8 for the pages, ⇧⌘R for Smart Scan), and drag-and-drop onto the Shredder.
 
 ### What Cleanup looks for
 
@@ -49,9 +50,11 @@ Needs Xcode 15 or later (or its command line tools). There is no Xcode project: 
 ./macOS/build.sh --native   # this Mac's architecture only, faster
 ```
 
-Output (git-ignored): `macOS/dist/PureSweep.app` and `macOS/dist/PureSweep.dmg` (drag-to-Applications disk image).
+Output (git-ignored): `macOS/dist/PureSweep.app` and `macOS/dist/PureSweep.dmg`, a disk image that opens as a styled window: a background with an arrow from PureSweep to Applications, and the "How to open" note below.
 
-The default build is ad-hoc signed. That is fine on the Mac that built it, but a copy downloaded from the internet is blocked by Gatekeeper. On macOS 15 and later the user has to try to open it, then go to System Settings → Privacy & Security and click **Open Anyway**. To avoid that, publish a notarized build (below).
+The window layout is a saved Finder file, `Resources/dmg-layout.DS_Store`, which every build copies in. The background picture is drawn by `tools/make-dmg-background.swift`. If you change the layout, run `./macOS/build.sh`, then `./macOS/tools/make-dmg-layout.sh` to save a new layout file (it scripts Finder, which asks once for permission), then build again. Keep the sizes and positions in the two tools in step.
+
+The build is signed with the free "PureSweep Self-Signed" certificate when it is in your keychain (see below), otherwise ad-hoc. Either way a copy downloaded from the internet is blocked by Gatekeeper. On macOS 15 and later the user has to try to open it, then go to System Settings → Privacy & Security and click **Open Anyway**. To avoid that, publish a notarized build (below).
 
 The app is not sandboxed (a cleaner has to reach other apps' caches), so it can't go on the Mac App Store as it is. Distribution is a direct download.
 
@@ -60,6 +63,22 @@ The app is not sandboxed (a cleaner has to reach other apps' caches), so it can'
 The default build is all you need to give PureSweep to someone: send them `macOS/dist/PureSweep.dmg` (AirDrop, Messages, email, a file link or a GitHub release). It runs on Apple silicon and Intel Macs with macOS 14 or later. Don't send a `--native` build, which only runs on the architecture it was built on.
 
 Because it isn't notarized, the recipient approves it once: open it, click **Done** at the warning, then System Settings → Privacy & Security → **Open Anyway**. The DMG includes `How to open PureSweep.txt` with these steps. Only send it to people who trust you, since they are skipping Apple's check.
+
+### Signing without a developer account
+
+macOS remembers permissions (Full Disk Access, access to Desktop, Documents and Downloads, and permission to ask Finder to delete apps) by the app's signature. An ad-hoc signature changes with every build, so after each update users would have to grant them all again. A self-made certificate keeps the signature's identity the same from version to version. It's free and doesn't involve Apple.
+
+One-time setup, on the Mac you build releases on:
+
+```bash
+./macOS/tools/make-signing-cert.sh
+```
+
+It adds a "PureSweep Self-Signed" certificate (valid 10 years) to your login keychain, and `build.sh` then uses it automatically. Check a build with `codesign -d -r- macOS/dist/PureSweep.app`: it should say `certificate leaf`, not `cdhash`.
+
+**Back it up.** In Keychain Access, open My Certificates, right-click "PureSweep Self-Signed", choose Export and save the `.p12` somewhere safe (never in this repository). On a new Mac, double-click the backup to import it. Never run `make-signing-cert.sh` again once the certificate exists: every release has to use the same one. A second certificate gives the app a new identity, and every user has to grant its permissions again.
+
+It does not remove the Gatekeeper step: that needs notarization (below).
 
 ## Release (optional: notarized, needs a paid Apple Developer account)
 
@@ -94,12 +113,15 @@ For development, `swift build` and run `.build/debug/PureSweep`, or open `macOS/
 ```
 macOS/
   Package.swift
-  build.sh                 app bundle, icon, ad-hoc signing and DMG
+  build.sh                 app bundle, icon, signing and DMG
+  tools/make-signing-cert.sh  creates the free self-signed certificate build.sh uses
+  tools/make-dmg-background.swift  draws the DMG window background
+  tools/make-dmg-layout.sh    saves Resources/dmg-layout.DS_Store, the DMG window layout
   Resources/Info.plist     bundle metadata and privacy prompt texts
   Resources/AppIcon.icns   generated by tools/make-icon.swift if missing
   Sources/PureSweep/
     PureSweepApp.swift     scenes (window, Settings, menu bar extra), window shell and sidebar
-    Core/                  logic with no UI: Junk, CleanupModel, Apps, LoginItems, Snapshots, LargeFiles, Shredder, Stats, Util
+    Core/                  logic with no UI: Junk, CleanupModel, Apps, LoginItems, Snapshots, LargeFiles, Maintenance, Shredder, Stats, Util
     Views/                 one view per page, plus Components (theme, glass cards, big button, gauges)
 ```
 

@@ -9,7 +9,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("PureSweep Setup")]
 [assembly: AssemblyProduct("PureSweep")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 namespace PureSweepSetup
 {
@@ -22,7 +22,7 @@ namespace PureSweepSetup
     static class Program
     {
         const string AppName = "PureSweep";
-        const string Version = "1.0.0";
+        const string Version = "1.1.0";
         const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\PureSweep";
         static readonly string[] Payload = { "PureSweep.exe", "ModernWpf.dll", "ModernWpf.Controls.dll" };
 
@@ -169,7 +169,7 @@ namespace PureSweepSetup
             Padding = new Padding(24);
 
             var layout = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Dock = DockStyle.Fill };
-            layout.Controls.Add(new Label { Text = "Install PureSweep 1.0", Font = new Font("Segoe UI Semibold", 15f), AutoSize = true, Margin = new Padding(0, 0, 0, 8) });
+            layout.Controls.Add(new Label { Text = "Install PureSweep 1.1", Font = new Font("Segoe UI Semibold", 15f), AutoSize = true, Margin = new Padding(0, 0, 0, 8) });
             layout.Controls.Add(new Label
             {
                 Text = "PureSweep will be installed for your user account only.\nNo administrator rights are needed.\n\nLocation:  " + Program.InstallDirForDisplay,
