@@ -32,7 +32,9 @@ Only your own account's files are touched. There are no system-wide categories, 
 - **Recent files are kept.** Caches, temporary files and logs changed in the last 24 hours are skipped (apps may still be using them) unless you turn that off. The check is repeated at the moment of deletion.
 - **The Trash is not ticked by default**, since it is the safety net for deleted files.
 - **Browser caches only.** History, cookies and saved logins are not touched.
-- **Some cache folders are always skipped** because emptying them can sign you out or break syncing (CloudKit, iCloud Drive's `com.apple.bird`, HomeKit and similar).
+- **macOS's own caches are always skipped.** Every `com.apple.*` folder in `~/Library/Caches` and a few other Apple ones (CloudKit, Family Sharing, Maps, Wallet) are left alone. They hold work in progress such as background and App Store downloads, iCloud sync and sign-in state, and macOS trims them itself when space runs low.
+- **Apps that are open are skipped.** A cache or temporary folder named after a running app, and a browser's cache while that browser is open, are left out of the scan, and checked again just before cleaning. Quit the app and scan again to include it.
+- **Stop works at once.** Stopping a scan interrupts the folder being walked, not just the next category.
 - **Uninstalling moves to the Trash**, never deletes. Leftovers are matched only by the app's exact bundle identifier or exact name, and you can untick any of them. Apple's own apps are not listed.
 - **Shredder refuses dangerous targets:** volume roots, anything in `/System`, `/usr`, `/bin`, `/sbin` or `/Library`, your home folder and its standard folders (Desktop, Documents, …), and any folder that contains one of those. Symbolic links are removed, never followed.
 - **Shredding is not a guarantee on a Mac.** Macs use solid-state disks, and APFS, Time Machine local snapshots and iCloud can keep other copies of the data. FileVault is the dependable protection, and the Shredder page says whether it is on.
@@ -106,7 +108,7 @@ Each release:
 
 Users download the DMG, open it and drag PureSweep to Applications. The first launch shows only the normal "downloaded from the internet" confirmation.
 
-For development, `swift build` and run `.build/debug/PureSweep`, or open `macOS/Package.swift` in Xcode.
+For development, `swift build` and run `.build/debug/PureSweep`, or open `macOS/Package.swift` in Xcode. `swift test` runs the unit tests (Shredder protection, the junk scanner and cleaner, Login Items parsing); they only create and delete files inside their own temporary folders.
 
 ## Layout
 
