@@ -2,6 +2,8 @@
 
 A free, open-source cleaner for **Windows** and **macOS**. It finds junk files you can safely remove, uninstalls apps, manages what starts when you log in, shows space the system holds back, and securely shreds files.
 
+Product page: [apps.mjsparadigm.com/puresweep](https://apps.mjsparadigm.com/puresweep/)
+
 Each version is a native app built for its own platform, not a cross-platform wrapper, and both share the same look: a dark window whose colour changes for each section, frosted panels, and one big round action button per page.
 
 - **Windows:** WPF on .NET Framework 4.8.1, using [ModernWpf](https://github.com/Kinnara/ModernWpf) controls.
