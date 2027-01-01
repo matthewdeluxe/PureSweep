@@ -17,6 +17,8 @@ final class CleanupModel {
     private(set) var freedLast: Int64 = 0
     var confirmClean = false
 
+    private var current: JunkCategory?     // the category being scanned, so Stop can interrupt it
+
     private let cleanShare = 60.0          // cleaning fills the bar to here; the refresh scan fills the rest
 
     var selected: Int64 { cats.reduce(0) { $0 + $1.selectedBytes } }
@@ -46,7 +48,9 @@ final class CleanupModel {
 
     func mainAction() {
         switch main {
-        case .stop: stopping = true
+        case .stop:
+            stopping = true
+            current?.stopScan()
         case .clean: confirmClean = true
         case .scan, .rescan: Task { await scan() }
         case .stopping, .cleaning: break
@@ -64,10 +68,13 @@ final class CleanupModel {
         busy = true
         if canStop { headline = "Scanning…"; progress = 0 } else { headline = "Finishing up…" }
         let from = canStop ? 0 : cleanShare
+        let running = RunningApps.current()
         for (i, c) in cats.enumerated() {
             if stopping { break }
             status = "Checking: " + c.name
-            await c.scan()
+            current = c
+            await c.scan(running: running)
+            current = nil
             withAnimation(.easeOut(duration: 0.45)) { progress = from + (100 - from) * Double(i + 1) / Double(cats.count) }
         }
         if !stopping {
@@ -101,9 +108,10 @@ final class CleanupModel {
         status = "Removing selected junk files."
         progress = 0
         var freed: Int64 = 0
+        let running = RunningApps.current()   // an app opened since the scan keeps its cache
         for (i, c) in chosen.enumerated() {
             status = "Cleaning: " + c.name
-            freed += await c.clean()
+            freed += await c.clean(running: running)
             withAnimation(.easeOut(duration: 0.45)) { progress = cleanShare * Double(i + 1) / Double(chosen.count) }
         }
         busy = false

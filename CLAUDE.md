@@ -150,3 +150,13 @@ drops the background picture (it also remembers layouts per image file name), wh
   screen-recording permission.
 - Never exercised on macOS either: Clean, Uninstall, Shred, snapshot deletion, login-item
   switches, open at login.
+- Unit tests: `cd macOS && swift test` (XCTest, `Tests/PureSweepTests`, `@testable import` of the executable
+  target). They cover `Shredder.isProtected`, `JunkScanner` scan/delete and `LoginItem` parsing, and only touch
+  their own temporary folders. Never add a test that calls `Shredder.shred` or cleans a real location. SwiftUI
+  doesn't build on Linux, so cloud sessions can't run them.
+- Cleanup rules (`Core/Junk.swift`): every `com.apple.*` folder in `~/Library/Caches` is skipped (`skipPrefixes`);
+  folders named after a running app (`perAppFolders`, matched by bundle ID or name via `RunningApps`) and roots owned
+  by a running app (`apps`) are skipped at scan time and re-checked at clean time. A folder whose contents are all
+  deletable is listed as one path (`JunkScanner.walk`); `deleteTree` still re-checks every file's age when cleaning,
+  never follows links, and `pruneEmpty` only removes folders the clean itself emptied. Stop cancels the category's
+  scan task; the scanner checks `Task.isCancelled` per item.
